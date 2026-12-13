@@ -106,7 +106,7 @@ describe("Antigravity process environment", () => {
     const baseEnv = {
       PATH: "/usr/bin",
       GOOGLE_API_KEY: "ambient-key",
-      AGY_CLI_FORCE_FILE_TOKEN_STORAGE: "1",
+      AGY_CLI_FORCE_FILE_TOKEN_STORAGE: "0",
     };
     const spawnFor = (auth: AntigravityAuthConfig) =>
       buildAntigravityAcpSpawnInput({
@@ -145,10 +145,10 @@ describe("Antigravity process environment", () => {
     expect(business.GEMINI_API_KEY).toBeUndefined();
     expect(business.GOOGLE_API_KEY).toBeUndefined();
 
-    // Only the Google account method has the `--login` sign-in that works without the keyring.
+    // Even a non-personal logout can remove the Google account in the shared Mac Keychain.
     for (const env of [geminiKey, vertexKey, business]) {
       expect(env.SSH_CONNECTION).toBeUndefined();
-      expect(env.AGY_CLI_FORCE_FILE_TOKEN_STORAGE).toBeUndefined();
+      expect(env.AGY_CLI_FORCE_FILE_TOKEN_STORAGE).toBe("1");
     }
     expect(
       spawnFor({ authMethod: "oauth-personal", apiKey: "", gcpProject: "", gcpLocation: "" })

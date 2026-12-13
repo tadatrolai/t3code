@@ -139,10 +139,7 @@ export function antigravityAuthConfigIssue(auth: AntigravityAuthConfig): string 
   }
 }
 
-/**
- * `auth.type` names the selected method so a native logout clears only that method's credentials
- * instead of every stored token. Never holds a credential.
- */
+/** Select the method and project without writing credentials to settings. */
 function antigravityProfileSettings(auth: AntigravityAuthConfig): string {
   const gcp = {
     ...(auth.gcpProject ? { project: auth.gcpProject } : {}),
@@ -225,14 +222,13 @@ function antigravityEnvironment(
     baseEnv.SSL_CERT_DIR === undefined
       ? { SSL_CERT_FILE: profile.caBundlePath }
       : {}),
-    // Since 1.5.16 an unlocked Mac uses one Keychain entry even over SSH. Keep the SSH hint
-    // for older CLIs and headless sign-in, and force the profile store for current ones.
+    // Keep the SSH hint for older CLIs and headless personal sign-in.
     ...(auth.authMethod === "oauth-personal"
-      ? {
-          SSH_CONNECTION: baseEnv.SSH_CONNECTION || "127.0.0.1 0 127.0.0.1 0",
-          ...(useLegacyKeychain ? {} : { AGY_CLI_FORCE_FILE_TOKEN_STORAGE: "1" }),
-        }
+      ? { SSH_CONNECTION: baseEnv.SSH_CONNECTION || "127.0.0.1 0 127.0.0.1 0" }
       : {}),
+    // Even Enterprise and Agent Platform logout can delete the shared Google Keychain item
+    // on macOS with agy 1.5.30. Only a verified legacy personal session may use it.
+    ...(useLegacyKeychain ? {} : { AGY_CLI_FORCE_FILE_TOKEN_STORAGE: "1" }),
     GEMINI_HOME: profile.geminiHome,
     AGY_ACP_FORCE_FILE_STORAGE: "1",
     // agy's troubleshooting docs specify "true"; the interactive CLI keeps self-updating with "1".
